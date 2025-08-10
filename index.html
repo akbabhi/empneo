@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Task Manager — Studio Ghibli Ocean</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&display=swap');
+    
+    :root{
+      --sky-light: #87CEEB;
+      --sky-deep: #4682B4;
+      --ocean-surface: #20B2AA;
+      --ocean-deep: #008B8B;
+      --foam-white: #F0F8FF;
+      --cloud-white: rgba(255, 255, 255, 0.9);
+      --sunset-gold: #FFD700;
+      --sunset-orange: #FFA500;
+      --magic-glow: #40E0D0;
+      --nature-green: #98FB98;
+      --soft-pink: #FFB6C1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Comfortaa', cursive;
+      background: linear-gradient(180deg, 
+        var(--sky-light) 0%, 
+        var(--sky-deep) 30%, 
+        var(--ocean-surface) 60%, 
+        var(--ocean-deep) 100%);
+      color: #2F4F4F;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ghibli-style Animated Background */
+    .nature-scene {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Floating Clouds */
+    .cloud {
+      position: absolute;
+      background: var(--cloud-white);
+      border-radius: 100px;
+      opacity: 0.8;
+      animation: drift 20s linear infinite;
+    }
+
+    .cloud:before {
+      content: '';
+      position: absolute;
+      background: var(--cloud-white);
+      border-radius: 100px;
+    }
+
+    .cloud:after {
+      content: '';
+      position: absolute;
+      background: var(--cloud-white);
+      border-radius: 100px;
+    }
+
+    .cloud1 {
+      width: 100px;
+      height: 40px;
+      top: 10%;
+      left: -150px;
+      animation-duration: 25s;
+    }
+
+    .cloud1:before {
+      top: -25px;
+      left: 10px;
+      width: 50px;
+      height: 50px;
+    }
+
+    .cloud1:after {
+      top: -25px;
+      right: 15px;
+      width: 60px;
+      height: 40px;
+    }
+
+    .cloud2 {
+      width: 80px;
+      height: 30px;
+      top: 20%;
+      left: -120px;
+      animation-duration: 30s;
+      animation-delay: -5s;
+    }
+
+    .cloud2:before {
+      top: -15px;
+      left: 15px;
+      width: 40px;
+      height: 40px;
+    }
+
+    .cloud2:after {
+      top: -20px;
+      right: 10px;
+      width: 50px;
+      height: 35px;
+    }
+
+    @keyframes drift {
+      0% { transform: translateX(-200px); }
+      100% { transform: translateX(calc(100vw + 200px)); }
+    }
+
+    /* Flying Birds */
+    .bird {
+      position: absolute;
+      width: 20px;
+      height: 15px;
+      animation: fly 15s linear infinite;
+    }
+
+    .bird::before,
+    .bird::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 3px;
+      background: #2F4F4F;
+      border-radius: 10px;
+      animation: flap 0.8s ease-in-out infinite;
+    }
+
+    .bird::before {
+      left: 0;
+      transform-origin: right center;
+    }
+
+    .bird::after {
+      right: 0;
+      transform-origin: left center;
+      animation-delay: -0.4s;
+    }
+
+    @keyframes fly {
+      0% { 
+        transform: translateX(-100px) translateY(0px);
+        opacity: 0;
+      }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { 
+        transform: translateX(calc(100vw + 100px)) translateY(-50px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes flap {
+      0%, 100% { transform: rotate(0deg) scaleY(1); }
+      50% { transform: rotate(-20deg) scaleY(0.8); }
+    }
+
+    .bird1 { top: 15%; animation-delay: 0s; }
+    .bird2 { top: 25%; animation-delay: -5s; animation-duration: 18s; }
+    .bird3 { top: 18%; animation-delay: -10s; animation-duration: 12s; }
+    .bird4 { top: 22%; animation-delay: -8s; animation-duration: 20s; }
+
+    /* Ocean Waves */
+    .ocean-waves {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(180deg, 
+        transparent 0%, 
+        rgba(32, 178, 170, 0.3) 30%,
+        rgba(0, 139, 139, 0.5) 70%,
+        var(--ocean-deep) 100%);
+    }
+
+    .wave-layer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 80px;
+      background-image: 
+        radial-gradient(ellipse 800px 50px at 400px 50px, var(--foam-white), transparent),
+        radial-gradient(ellipse 600px 40px at 1000px 40px, rgba(255,255,255,0.6), transparent),
+        radial-gradient(ellipse 700px 35px at 1600px 35px, rgba(255,255,255,0.4), transparent);
+      animation: wave-flow 8s ease-in-out infinite;
+      opacity: 0.7;
+    }
+
+    .wave-layer:nth-child(2) {
+      animation-delay: -2s;
+      opacity: 0.5;
+      height: 60px;
+    }
+
+    .wave-layer:nth-child(3) {
+      animation-delay: -4s;
+      opacity: 0.3;
+      height: 40px;
+    }
+
+    @keyframes wave-flow {
+      0%, 100% { transform: translateX(-25%) translateY(0px); }
+      50% { transform: translateX(-75%) translateY(-10px); }
+    }
+
+    /* Magical Particles */
+    .magic-particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--magic-glow);
+      border-radius: 50%;
+      animation: sparkle 4s ease-in-out infinite;
+      box-shadow: 0 0 10px var(--magic-glow);
+    }
+
+    @keyframes sparkle {
+      0%, 100% { 
+        opacity: 0;
+        transform: scale(0) rotate(0deg);
+      }
+      50% { 
+        opacity: 1;
+        transform: scale(1) rotate(180deg);
+      }
+    }
+
+    .particle1 { top: 30%; left: 20%; animation-delay: 0s; }
+    .particle2 { top: 40%; left: 80%; animation-delay: -1s; }
+    .particle3 { top: 60%; left: 60%; animation-delay: -2s; }
+    .particle4 { top: 70%; left: 30%; animation-delay: -3s; }
+
+    /* Enhanced App Container */
+    .app {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Magical Header with Ghibli vibes */
+    header {
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.25) 0%,
+        rgba(255, 255, 255, 0.15) 50%,
+        rgba(255, 255, 255, 0.1) 100%);
+      backdrop-filter: blur(25px);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 30px;
+      padding: 3rem 2rem;
+      margin-bottom: 3rem;
+      text-align: center;
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 
+        0 15px 35px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, 
+        rgba(64, 224, 208, 0.1) 0%,
+        rgba(255, 215, 0, 0.05) 30%,
+        transparent 70%);
+      animation: magical-glow 8s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    @keyframes magical-glow {
+      0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.3; }
+      50% { transform: rotate(180deg) scale(1.1); opacity: 0.6; }
+    }
+
+    header:hover {
+      transform: translateY(-8px) scale(1.02);
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.35) 0%,
+        rgba(255, 255, 255, 0.25) 50%,
+        rgba(255, 255, 255, 0.2) 100%);
+      box-shadow: 
+        0 25px 50px rgba(0, 0, 0, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 0 30px rgba(64, 224, 208, 0.3);
+    }
+
+    header h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, 
+        var(--ocean-deep) 0%,
+        var(--magic-glow) 30%,
+        var(--sunset-gold) 60%,
+        var(--soft-pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      animation: title-shine 3s ease-in-out infinite alternate;
+      text-shadow: 0 0 30px rgba(64, 224, 208, 0.5);
+    }
+
+    @keyframes title-shine {
+      0% { filter: brightness(1) contrast(1); }
+      100% { filter: brightness(1.3) contrast(1.1); }
+    }
+
+    .subtitle {
+      color: #2F4F4F;
+      font-size: 1.3rem;
+      font-weight: 400;
+      opacity: 0.8;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    /* Enhanced Interactive Controls */
+    .controls {
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.35) 0%,
+        rgba(255, 255, 255, 0.25) 50%,
+        rgba(255, 255, 255, 0.15) 100%);
+      backdrop-filter: blur(30px);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 25px;
+      padding: 2.5rem;
+      margin-bottom: 3rem;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 
+        0 15px 35px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .controls:hover {
+      transform: translateY(-4px);
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.45) 0%,
+        rgba(255, 255, 255, 0.35) 50%,
+        rgba(255, 255, 255, 0.25) 100%);
+      box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 0 25px rgba(64, 224, 208, 0.2);
+    }
+
+    .input-container {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1fr auto;
+      gap: 1.5rem;
+      align-items: end;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    .input-group label {
+      display: block;
+      color: #2F4F4F;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .input-group input,
+    .input-group select {
+      width: 100%;
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.4) 0%,
+        rgba(255, 255, 255, 0.2) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 15px;
+      padding: 1.2rem 1.5rem;
+      color: #2F4F4F;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .input-group input:focus,
+    .input-group select:focus {
+      outline: none;
+      border-color: var(--magic-glow);
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.6) 0%,
+        rgba(255, 255, 255, 0.4) 100%);
+      box-shadow: 
+        0 0 0 4px rgba(64, 224, 208, 0.2),
+        inset 0 1px 3px rgba(0, 0, 0, 0.1),
+        0 8px 25px rgba(64, 224, 208, 0.15);
+      transform: translateY(-3px) scale(1.02);
+    }
+
+    .input-group input::placeholder {
+      color: rgba(47, 79, 79, 0.6);
+    }
+
+    /* Magical Add Button */
+    .add-btn {
+      background: linear-gradient(135deg, 
+        var(--magic-glow) 0%,
+        var(--ocean-surface) 50%,
+        var(--sunset-gold) 100%);
+      border: none;
+      border-radius: 20px;
+      padding: 1.2rem 2.5rem;
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 
+        0 8px 25px rgba(64, 224, 208, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .add-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.4), 
+        transparent);
+      transition: left 0.6s ease;
+    }
+
+    .add-btn:hover::before {
+      left: 100%;
+    }
+
+    .add-btn:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 
+        0 15px 35px rgba(64, 224, 208, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 0 30px rgba(255, 215, 0, 0.3);
+      background: linear-gradient(135deg, 
+        var(--sunset-gold) 0%,
+        var(--magic-glow) 50%,
+        var(--ocean-surface) 100%);
+    }
+
+    .add-btn:active {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    /* Enhanced Task Board */
+    .task-board {
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.3) 0%,
+        rgba(255, 255, 255, 0.2) 50%,
+        rgba(255, 255, 255, 0.1) 100%);
+      backdrop-filter: blur(25px);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 30px;
+      padding: 3rem;
+      min-height: 500px;
+      box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    /* Advanced Responsive Grid */
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* Ghibli-style Task Cards */
+    .task-card {
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.4) 0%,
+        rgba(255, 255, 255, 0.25) 50%,
+        rgba(255, 255, 255, 0.15) 100%);
+      backdrop-filter: blur(20px);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 25px;
+      padding: 2rem;
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 
+        0 10px 30px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .task-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, 
+        rgba(64, 224, 208, 0.1) 0%, 
+        rgba(255, 215, 0, 0.05) 30%,
+        transparent 70%);
+      transform: scale(0);
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: -1;
+    }
+
+    .task-card:hover::before {
+      transform: scale(1.2) rotate(45deg);
+    }
+
+    .task-card:hover {
+      transform: translateY(-10px) scale(1.03) rotateX(5deg);
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.5) 0%,
+        rgba(255, 255, 255, 0.35) 50%,
+        rgba(255, 255, 255, 0.25) 100%);
+      box-shadow: 
+        0 25px 50px rgba(0, 0, 0, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 0 40px rgba(64, 224, 208, 0.2);
+      border-color: rgba(64, 224, 208, 0.6);
+    }
+
+    .task-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .task-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #2F4F4F;
+      margin-bottom: 1rem;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .task-meta {
+      color: rgba(47, 79, 79, 0.7);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+      font-weight: 400;
+    }
+
+    .task-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .priority-badge {
+      padding: 0.5rem 1.2rem;
+      border-radius: 25px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+    }
+
+    .priority-normal {
+      background: linear-gradient(135deg, var(--ocean-surface), var(--magic-glow));
+      color: white;
+      box-shadow: 0 4px 15px rgba(64, 224, 208, 0.3);
+    }
+
+    .priority-top {
+      background: linear-gradient(135deg, var(--sunset-orange), var(--sunset-gold));
+      color: white;
+      box-shadow: 0 4px 15px rgba(255, 165, 0, 0.4);
+      animation: priority-glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes priority-glow {
+      0% { box-shadow: 0 4px 15px rgba(255, 165, 0, 0.4); }
+      100% { box-shadow: 0 6px 25px rgba(255, 165, 0, 0.6); }
+    }
+
+    /* Magical Delete Button */
+    .delete-btn {
+      background: linear-gradient(135deg, 
+        rgba(255, 182, 193, 0.8) 0%,
+        rgba(255, 160, 160, 0.6) 100%);
+      border: 2px solid rgba(255, 182, 193, 0.4);
+      border-radius: 15px;
+      padding: 0.7rem 1.5rem;
+      color: #8B4513;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-family: inherit;
+      backdrop-filter: blur(10px);
+    }
+
+    .delete-btn:hover {
+      transform: scale(1.05) translateY(-2px);
+      background: linear-gradient(135deg, 
+        rgba(255, 160, 160, 0.9) 0%,
+        rgba(255, 140, 140, 0.7) 100%);
+      box-shadow: 0 8px 25px rgba(255, 160, 160, 0.4);
+      border-color: rgba(255, 160, 160, 0.6);
+    }
+
+    /* Enhanced Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: rgba(47, 79, 79, 0.6);
+      font-size: 1.2rem;
+    }
+
+    .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 1.5rem;
+      opacity: 0.4;
+      animation: gentle-float 3s ease-in-out infinite;
+    }
+
+    @keyframes gentle-float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Maximum Slide-in Animations */
+    .slide-in-1 {
+      animation: slideInMagic 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      opacity: 0;
+      transform: translateY(50px) rotateX(15deg);
+    }
+
+    .slide-in-2 {
+      animation: slideInMagic 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+      opacity: 0;
+      transform: translateY(50px) rotateX(15deg);
+    }
+
+    .slide-in-3 {
+      animation: slideInMagic 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.6s forwards;
+      opacity: 0;
+      transform: translateY(50px) rotateX(15deg);
+    }
+
+    .slide-in-task {
+      animation: slideInTask 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      opacity: 0;
+      transform: translateY(30px) scale(0.95) rotateX(10deg);
+    }
+
+    @keyframes slideInMagic {
+      0% {
+        opacity: 0;
+        transform: translateY(50px) rotateX(15deg) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotateX(0deg) scale(1);
+      }
+    }
+
+    @keyframes slideInTask {
+      0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95) rotateX(10deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotateX(0deg);
+      }
+    }
+
+    /* Advanced Responsive Design */
+    @media (max-width: 1024px) {
+      .task-grid {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+      }
+      
+      .input-container {
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      
+      .add-btn {
+        grid-column: 1 / -1;
+        justify-self: center;
+        margin-top: 1rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app { padding: 1rem; }
+      
+      header h1 { font-size: 2.5rem; }
+      .subtitle { font-size: 1.1rem; }
+      
+      .input-container {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      
+      .task-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .controls, .task-board {
+        padding: 2rem 1.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header h1 { font-size: 2rem; }
+      .controls, .task-board { padding: 1.5rem 1rem; }
+      .task-card { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ghibli Nature Scene Background -->
+  <div class="app">
+    <header class="slide-in-1">
+      <h1 id="app-title">Ocean Dreams Task Manager</h1>
+      <div class="subtitle">Where productivity meets the serenity of nature's magic</div>
+    </header>
+
+    <div class="controls slide-in-2">
+      <div class="input-container">
+        <div class="input-group">
+          <label for="headingInput">🌸 Workspace Name</label>
+          <input id="headingInput" type="text" placeholder="My Magical Workspace (e.g., Dreams, Adventures, Goals)" />
+        </div>
+        
+        <div class="input-group">
+          <label for="taskText">✨ New Task</label>
+          <input id="taskText" type="text" placeholder="What magical task shall we add today?" />
+        </div>
+        
+        <div class="input-group">
+          <label for="prioritySelect">🌊 Priority Level</label>
+          <select id="prioritySelect">
+            <option value="normal">🌊 Ocean Calm</option>
+            <option value="top">🔥 Sunset Urgent</option>
+          </select>
+        </div>
+        
+        <button id="addBtn" class="add-btn">
+          <span>✨ Add Magic</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="task-board slide-in-3">
+      <div id="taskContainer" class="task-grid"></div>
+      
+      <div id="emptyState" class="empty-state" style="display:none">
+        <div class="empty-icon">🌊</div>
+        <div>Your ocean of possibilities awaits</div>
+        <div style="font-size: 1rem; margin-top: 1rem; opacity: 0.8;">
+          Like waves waiting to be made, your first task is ready to begin its journey
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Ghibli-inspired Task Manager with enhanced animations
+    let tasks = [];
+    let appTitle = 'Ocean Dreams Task Manager';
+
+    const taskContainer = document.getElementById('taskContainer');
+    const addBtn = document.getElementById('addBtn');
+    const taskText = document.getElementById('taskText');
+    const prioritySelect = document.getElementById('prioritySelect');
+    const headingInput = document.getElementById('headingInput');
+    const appTitleEl = document.getElementById('app-title');
+    const emptyState = document.getElementById('emptyState');
+
+    function generateId() {
+      return Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+    }
+
+    function addTask() {
+      const text = taskText.value.trim();
+      if (!text) {
+        // Enhanced error animation
+        taskText.style.borderColor = 'rgba(255, 160, 160, 0.8)';
+        taskText.style.transform = 'translateX(-5px)';
+        setTimeout(() => {
+          taskText.style.transform = 'translateX(5px)';
+          setTimeout(() => {
+            taskText.style.transform = 'translateX(0)';
+            taskText.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+          }, 100);
+        }, 100);
+        taskText.focus();
+        return;
+      }
+
+      const priority = prioritySelect.value;
+      const newTask = {
+        id: generateId(),
+        text,
+        priority,
+        created: Date.now()
+      };
+
+      tasks.unshift(newTask);
+      
+      // Success animation
+      taskText.style.borderColor = 'var(--magic-glow)';
+      taskText.style.boxShadow = '0 0 20px rgba(64, 224, 208, 0.5)';
+      addBtn.style.transform = 'scale(1.1)';
+      
+      setTimeout(() => {
+        taskText.value = '';
+        prioritySelect.value = 'normal';
+        taskText.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+        taskText.style.boxShadow = 'inset 0 1px 3px rgba(0, 0, 0, 0.1)';
+        addBtn.style.transform = 'scale(1)';
+        renderTasks();
+      }, 300);
+    }
+
+    function deleteTask(id) {
+      const taskElement = document.querySelector(`[data-task-id="${id}"]`);
+      if (taskElement) {
+        // Magical disappear animation
+        taskElement.style.transform = 'scale(0.8) rotateY(90deg)';
+        taskElement.style.opacity = '0';
+        
+        setTimeout(() => {
+          if (confirm('🌸 Release this task back to the ocean?')) {
+            tasks = tasks.filter(task => task.id !== id);
+            renderTasks();
+          } else {
+            // Restore if cancelled
+            taskElement.style.transform = 'scale(1) rotateY(0deg)';
+            taskElement.style.opacity = '1';
+          }
+        }, 300);
+      }
+    }
+
+    function renderTasks() {
+      taskContainer.innerHTML = '';
+      
+      if (tasks.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+
+      // Sort tasks: top priority first, then by creation time
+      const sortedTasks = [...tasks].sort((a, b) => {
+        if (a.priority === 'top' && b.priority === 'normal') return -1;
+        if (a.priority === 'normal' && b.priority === 'top') return 1;
+        return b.created - a.created;
+      });
+
+      sortedTasks.forEach((task, index) => {
+        const taskCard = document.createElement('div');
+        taskCard.className = 'task-card slide-in-task';
+        taskCard.setAttribute('data-task-id', task.id);
+        taskCard.style.animationDelay = `${index * 0.15}s`;
+
+        const priorityClass = task.priority === 'top' ? 'priority-top' : 'priority-normal';
+        const priorityText = task.priority === 'top' ? '🔥 Sunset Urgent' : '🌊 Ocean Calm';
+        const priorityIcon = task.priority === 'top' ? '⚡' : '🌸';
+        
+        const createdDate = new Date(task.created);
+        const timeAgo = getTimeAgo(createdDate);
+
+        taskCard.innerHTML = `
+          <div class="task-content">
+            <div class="task-title">${priorityIcon} ${task.text}</div>
+            <div class="task-meta">Created ${timeAgo} • Floating in your ocean of tasks</div>
+            <div class="task-footer">
+              <div class="priority-badge ${priorityClass}">${priorityText}</div>
+              <button class="delete-btn" onclick="deleteTask('${task.id}')">
+                🌸 Release
+              </button>
+            </div>
+          </div>
+        `;
+
+        taskContainer.appendChild(taskCard);
+      });
+    }
+
+    function getTimeAgo(date) {
+      const now = new Date();
+      const diffInMinutes = Math.floor((now - date) / (1000 * 60));
+      
+      if (diffInMinutes < 1) return 'just now';
+      if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+      
+      const diffInHours = Math.floor(diffInMinutes / 60);
+      if (diffInHours < 24) return `${diffInHours}h ago`;
+      
+      const diffInDays = Math.floor(diffInHours / 24);
+      return `${diffInDays}d ago`;
+    }
+
+    function updateTitle() {
+      const newTitle = headingInput.value.trim() || 'Ocean Dreams Task Manager';
+      appTitle = newTitle;
+      appTitleEl.textContent = newTitle;
+      
+      // Title update animation
+      appTitleEl.style.transform = 'scale(1.05)';
+      setTimeout(() => {
+        appTitleEl.style.transform = 'scale(1)';
+      }, 200);
+    }
+
+    // Event listeners with enhanced interactions
+    addBtn.addEventListener('click', addTask);
+    
+    taskText.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        addTask();
+      }
+    });
+    
+    taskText.addEventListener('input', () => {
+      if (taskText.value.trim()) {
+        addBtn.style.background = 'linear-gradient(135deg, var(--sunset-gold) 0%, var(--magic-glow) 50%, var(--ocean-surface) 100%)';
+      } else {
+        addBtn.style.background = 'linear-gradient(135deg, var(--magic-glow) 0%, var(--ocean-surface) 50%, var(--sunset-gold) 100%)';
+      }
+    });
+    
+    headingInput.addEventListener('input', updateTitle);
+    headingInput.addEventListener('blur', updateTitle);
+
+    // Add sample Ghibli-inspired tasks
+    tasks = [
+      {
+        id: generateId(),
+        text: "Plan the magical garden ceremony",
+        priority: "top",
+        created: Date.now() - 1800000 // 30 minutes ago
+      },
+      {
+        id: generateId(),
+        text: "Collect seashells from the morning shore",
+        priority: "normal",
+        created: Date.now() - 3600000 // 1 hour ago
+      },
+      {
+        id: generateId(),
+        text: "Write in the enchanted journal",
+        priority: "normal",
+        created: Date.now() - 7200000 // 2 hours ago
+      },
+      {
+        id: generateId(),
+        text: "Prepare for the village festival",
+        priority: "top",
+        created: Date.now() - 10800000 // 3 hours ago
+      }
+    ];
+
+    // Enhanced background interactions
+    let mouseX = 0;
+    let mouseY = 0;
+    
+    document.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth) * 100;
+      mouseY = (e.clientY / window.innerHeight) * 100;
+      
+      // Parallax effect for magical particles
+      const particles = document.querySelectorAll('.magic-particle');
+      particles.forEach((particle, index) => {
+        const speed = (index + 1) * 0.02;
+        const xOffset = (mouseX - 50) * speed;
+        const yOffset = (mouseY - 50) * speed;
+        particle.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
+      });
+      
+      // Subtle parallax for clouds
+      const clouds = document.querySelectorAll('.cloud');
+      clouds.forEach((cloud, index) => {
+        const speed = (index + 1) * 0.01;
+        const xOffset = (mouseX - 50) * speed;
+        cloud.style.transform = `translateX(${xOffset}px)`;
+      });
+    });
+
+    // Add more birds dynamically
+    function addRandomBird() {
+      const bird = document.createElement('div');
+      bird.className = 'bird';
+      bird.style.top = Math.random() * 30 + 10 + '%';
+      bird.style.animationDuration = Math.random() * 10 + 12 + 's';
+      bird.style.animationDelay = '0s';
+      document.querySelector('.nature-scene').appendChild(bird);
+      
+      // Remove bird after animation
+      setTimeout(() => {
+        bird.remove();
+      }, 25000);
+    }
+
+    // Add new birds periodically
+    setInterval(addRandomBird, 8000);
+
+    // Initialize the magical world
+    setTimeout(() => {
+      renderTasks();
+      
+      // Add sparkle effect to add button
+      setInterval(() => {
+        if (Math.random() > 0.7) {
+          const sparkle = document.createElement('div');
+          sparkle.style.position = 'absolute';
+          sparkle.style.width = '4px';
+          sparkle.style.height = '4px';
+          sparkle.style.background = 'var(--magic-glow)';
+          sparkle.style.borderRadius = '50%';
+          sparkle.style.pointerEvents = 'none';
+          sparkle.style.zIndex = '1000';
+          sparkle.style.boxShadow = '0 0 10px var(--magic-glow)';
+          
+          const rect = addBtn.getBoundingClientRect();
+          sparkle.style.left = rect.left + Math.random() * rect.width + 'px';
+          sparkle.style.top = rect.top + Math.random() * rect.height + 'px';
+          
+          document.body.appendChild(sparkle);
+          
+          sparkle.animate([
+            { opacity: 0, transform: 'scale(0) rotate(0deg)' },
+            { opacity: 1, transform: 'scale(1) rotate(180deg)' },
+            { opacity: 0, transform: 'scale(0) rotate(360deg)' }
+          ], {
+            duration: 1000,
+            easing: 'ease-out'
+          }).addEventListener('finish', () => sparkle.remove());
+        }
+      }, 2000);
+      
+    }, 800);
+
+    // Add gentle page animations
+    window.addEventListener('load', () => {
+      document.body.style.opacity = '0';
+      document.body.style.transform = 'scale(1.05)';
+      
+      setTimeout(() => {
+        document.body.style.transition = 'all 1s cubic-bezier(0.4, 0, 0.2, 1)';
+        document.body.style.opacity = '1';
+        document.body.style.transform = 'scale(1)';
+      }, 100);
+    });
+  </script>
+</body>
+</html>nature-scene">
+    <!-- Floating Clouds -->
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    
+    <!-- Flying Birds -->
+    <div class="bird bird1"></div>
+    <div class="bird bird2"></div>
+    <div class="bird bird3"></div>
+    <div class="bird bird4"></div>
+    
+    <!-- Ocean Waves -->
+    <div class="ocean-waves">
+      <div class="wave-layer"></div>
+      <div class="wave-layer"></div>
+      <div class="wave-layer"></div>
+    </div>
+    
+    <!-- Magical Particles -->
+    <div class="magic-particle particle1"></div>
+    <div class="magic-particle particle2"></div>
+    <div class="magic-particle particle3"></div>
+    <div class="magic-particle particle4"></div>
+  </div>
+
+  <div class="
